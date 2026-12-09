@@ -170,3 +170,5 @@ It resumes by itself when it comes back.
   [terms of use](https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources).
 - Bikes: public GBFS feed of Mobi by Rogers.
 - Integration code: Apache 2.0 licence.
+
+TransLink and its logo are trademarks of the South Coast British Columbia Transportation Authority; Mobi by Rogers is a trademark of its respective owner. This integration is unofficial and is not affiliated with, endorsed or sponsored by TransLink nor by Mobi by Rogers.

@@ -180,3 +180,5 @@ l'appareil. Elle reprend toute seule quand elle revient.
   de TransLink.
 - Vélos : flux GBFS public de Mobi by Rogers.
 - Code de l'intégration : licence Apache 2.0.
+
+TransLink et son logo sont des marques de la South Coast British Columbia Transportation Authority ; Mobi by Rogers est une marque de son titulaire. Cette intégration est non officielle, sans lien avec TransLink ni avec Mobi by Rogers, et non approuvée par eux.

@@ -98,3 +98,5 @@ architecture and the conventions.
 - Code: Apache License 2.0. Parts of `src/devices/` are adapted from
   [prohand/gladys-transport-commun-lyonnais](https://github.com/prohand/gladys-transport-commun-lyonnais)
   (Apache-2.0), see [NOTICE](NOTICE).
+
+TransLink and its logo are trademarks of the South Coast British Columbia Transportation Authority; Mobi by Rogers is a trademark of its respective owner. This integration is unofficial and is not affiliated with, endorsed or sponsored by TransLink nor by Mobi by Rogers.
