@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-10
+
 ### Fixed
 
 - Line status widget: the title showed "[object Object]".
@@ -74,7 +76,8 @@ the notes of the version's GitHub Release.
 - Stop search by name or number, in the stop list shipped with the image.
 - Dashboard widgets, scene triggers and scene actions (Gladys 5.1.0+).
 
-[Unreleased]: https://github.com/LM1LC3N7/gladys-translink/compare/v0.1.5...HEAD
+[Unreleased]: https://github.com/LM1LC3N7/gladys-translink/compare/v0.1.6...HEAD
+[0.1.6]: https://github.com/LM1LC3N7/gladys-translink/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/LM1LC3N7/gladys-translink/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/LM1LC3N7/gladys-translink/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/LM1LC3N7/gladys-translink/compare/v0.1.2...v0.1.3
