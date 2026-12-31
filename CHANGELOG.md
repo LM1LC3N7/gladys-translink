@@ -10,6 +10,21 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Fixed
+
+- "Departure approaching" trigger: it fires once per departure and threshold. It could start a scene several
+  times for one bus:
+  - in real time, when the estimate went back and forth around the threshold (6, 5, 6, 5 minutes);
+  - with the timetable (no API key), at a quiet stop, when the list also holds the same trip of the
+    next days: it fired at every refresh.
+- The same trigger: a bus missing from one refresh, just when it crosses the threshold, now fires at
+  the next one.
+
+### Security
+
+- `ws` 8.23.4 in the lock (GHSA-rx28-c24h-x234, memory exhaustion through retained buffers;
+  dependency of the integration SDK).
+
 ## [0.1.6] - 2026-12-10
 
 ### Fixed
