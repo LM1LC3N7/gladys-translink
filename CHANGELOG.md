@@ -10,6 +10,13 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Without an API key, a quiet stop next to a busy one could say "no departure" (999), or miss departures:
+  Transitous also answered for the stops around it, whose buses filled the list. Only the stop
+  itself is asked now, for instance 52736 (Metrotown Station @ Bay 4) and 50963. The lines and directions
+  given with a stop no longer miss some for the same reason. The number of requests does not change.
+
 ## [0.1.7] - 2026-12-31
 
 ### Fixed
