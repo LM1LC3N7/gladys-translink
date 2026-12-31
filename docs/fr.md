@@ -122,6 +122,8 @@ filtre de lignes après `@` et un nom après `:`.
 - **Ligne du prochain passage**… : le numéro de ligne (« 99 », « Canada
   Line »).
 - **Prochains passages** : un résumé, par exemple `99 3 min · 14 ~11 min`.
+  Une attente de plus de 2 heures se lit en heures (« ~7 h »), à partir de
+  48 heures en jours (« ~3 j »).
 
 **SkyTrain et SeaBus** (avec une clé) : pour chaque ligne, un **état**
 (`Normal`, `Perturbé`, `Avis` ou `Inconnu`) et le **message** de l'alerte de
@@ -157,15 +159,16 @@ l'appareil. Elle reprend toute seule quand elle revient.
 
 ## Dépannage
 
-| Message ou symptôme                                    | Que faire                                                                                                                       |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| « indiquez l'adresse de votre maison »                 | _Paramètres → Maisons_ : placez la maison sur la carte, puis enregistrez à nouveau la configuration de l'intégration.           |
-| « Gladys n'a pas partagé la position de votre maison » | Réinstallez l'intégration et acceptez l'accès à la position, ou tapez des numéros d'arrêt.                                      |
-| Rien dans l'onglet Découverte                          | Lisez le message de la page de configuration : il dit ce qui manque.                                                            |
-| « TransLink a refusé la clé d'API »                    | Vérifiez la clé sur le portail développeurs, puis collez-la à nouveau.                                                          |
-| « L'arrêt … n'est pas dans la liste des arrêts »       | Vérifiez le numéro sur le panneau. Un arrêt tout nouveau arrive avec la prochaine version de l'intégration.                     |
-| Station « Retirée du réseau Mobi »                     | La station n'est plus dans le réseau Mobi : elle reviendra seule. Pour en suivre une autre, voir « Chercher une station Mobi ». |
-| Un arrêt reste à 999                                   | Aucun passage prévu (la nuit), ou un filtre de ligne qui ne correspond à aucune ligne de l'arrêt.                               |
+| Message ou symptôme                                    | Que faire                                                                                                                                                                  |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| « indiquez l'adresse de votre maison »                 | _Paramètres → Maisons_ : placez la maison sur la carte, puis enregistrez à nouveau la configuration de l'intégration.                                                      |
+| « Gladys n'a pas partagé la position de votre maison » | Réinstallez l'intégration et acceptez l'accès à la position, ou tapez des numéros d'arrêt.                                                                                 |
+| Rien dans l'onglet Découverte                          | Lisez le message de la page de configuration : il dit ce qui manque.                                                                                                       |
+| « TransLink a refusé la clé d'API »                    | Vérifiez la clé sur le portail développeurs, puis collez-la à nouveau.                                                                                                     |
+| « L'arrêt … n'est pas dans la liste des arrêts »       | Vérifiez le numéro sur le panneau. Un arrêt tout nouveau arrive avec la prochaine version de l'intégration.                                                                |
+| Station « Retirée du réseau Mobi »                     | La station n'est plus dans le réseau Mobi : elle reviendra seule. Pour en suivre une autre, voir « Chercher une station Mobi ».                                            |
+| Un arrêt reste à 999                                   | Aucun passage prévu (la nuit), ou un filtre de ligne qui ne correspond à aucune ligne de l'arrêt.                                                                          |
+| « Arrêt plus desservi »                                | Le réseau a supprimé, déplacé ou suspendu cet arrêt. Choisissez-en un autre avec « Chercher un arrêt » ; l'appareil remarche tout seul si l'arrêt est de nouveau desservi. |
 
 ## Vie privée, données et licences
 

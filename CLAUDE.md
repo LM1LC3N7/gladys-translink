@@ -95,6 +95,13 @@ cards.
   `gtfs/stops.json` holds `[code, name, lat, lon, ids, query]`, where `ids`
   are the stop_ids of the real-time feed and `query` the ids to ask
   Transitous.
+- **Stops gone from the GTFS**: `update-stops` keeps every key in place. One whose
+  stop_ids the GTFS has no more goes in `retired` of `gtfs/stops.json`: never
+  proposed, still read, "Stop no longer served" once neither the real time nor Transitous has it
+  (2026-12-31: 8,794 codes, 26 of them retired). Merely suspended stops, still in the GTFS, are not retired.
+  `npm run update-stops -- <file.zip>` reads a local archive.
+- **Renumbered stops**: `NETWORK.gtfs.renumbered` (old code → new one, same place and
+  name, checked by hand): the old code stays and is read by the ids of the new one.
 - **Routes**: `route_id` is internal (`6637` is the 50); short names carry
   leading zeros (`050`), the SkyTrain lines have none (long name "Canada
   Line"). `gtfs/routes.json` maps an id to the label riders use; filters

@@ -176,6 +176,8 @@ export async function pollDevice(gladys, device, config) {
     readFailed(blueprint.key, intervalMs);
     throw err;
   }
+  // A stop whose departures are unknown (src/devices/stop.js): nothing to share.
+  if (reading === undefined) return;
   recordReading(blueprint.key, reading);
   await publishSceneEvents(
     gladys,

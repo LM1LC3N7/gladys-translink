@@ -23,6 +23,21 @@ export const NETWORK = {
     url: 'https://gtfs-static.translink.ca/gtfs/google_transit.zip',
     // The stop name riders see on the sign: "Westbound Davie St @ Bidwell St".
     stopName: (row) => row.stop_name,
+    /**
+     * The stops TransLink gave another number, old → new: same name, same direction, 62 to
+     * 95 m apart, each checked by hand against the GTFS of 2026-12-31. A stop of the table
+     * near an old one is not its new number: when in doubt, the old one is only retired
+     * (see `keepKeys` in scripts/update-stops.mjs).
+     */
+    renumbered: {
+      51083: '62155',
+      51547: '62184',
+      57224: '62150',
+      57240: '62170',
+      57348: '62179',
+      58269: '50924',
+      61520: '50094',
+    },
   },
 
   /** Transitous ids are the GTFS ids behind this prefix: `ca-bc-TransLink_40`. */

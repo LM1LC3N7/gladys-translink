@@ -10,6 +10,28 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Fixed
+
+- A stop TransLink no longer serves said "No upcoming departure". The device, the dashboard card and the
+  scene action now say "Stop no longer served" (« Arrêt plus desservi »), and the stop search and the
+  nearby stops leave it out. Your device and its number stay, and it works again by itself if the stop is
+  served again. The 19 stops concerned: 50079, 50115, 50289, 50971, 51171, 54381, 57233, 57267, 57268,
+  58445, 58446, 59862, 60547, 60579, 61430, 61648, 61677, 62096 and 62168.
+- When Transitous does not know one of the platforms of a stop, the departures of the others are shown
+  instead of an error for the whole stop. When it knows none, the departures are said to be unavailable.
+- 7 stops TransLink renumbered at the same place work again under the number you chose: 51083 (now
+  62155), 51547 (62184), 57224 (62150), 57240 (62170), 57348 (62179), 58269 (50924) and 61520 (50094).
+  The search proposes the new number.
+- A bus several hours or days away read in minutes ("~5200 min"). In the summary, on the dashboard card
+  and in the text of the scene action, a wait of more than 120 minutes now reads in hours ("~7 h"), and
+  from 48 hours in days ("~3 d", « ~3 j » in French). The minutes of the devices and of the scenes stay
+  in minutes.
+
+### Changed
+
+- The stop list is up to date (timetable until 2027-04-18): 53 more stops. Every stop keeps its number:
+  your devices stay as they are.
+
 ## [0.1.8] - 2026-12-31
 
 ### Fixed

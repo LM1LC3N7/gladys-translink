@@ -114,6 +114,8 @@ filter after `@` and a name after `:`.
   departure is scheduled.
 - **Next departure route**…: the route ("99", "Canada Line").
 - **Next departures**: a summary, e.g. `99 3 min · 14 ~11 min`.
+  A wait of more than 2 hours reads in hours ("~7 h"), from 48 hours in days
+  ("~3 d").
 
 **SkyTrain and SeaBus** (with a key): for each line, a **status** (`Normal`,
 `Disrupted`, `Notice` or `Unknown`) and the **message** of the TransLink
@@ -148,15 +150,16 @@ It resumes by itself when it comes back.
 
 ## Troubleshooting
 
-| Message or symptom                                | What to do                                                                                                        |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| "set the address of your house"                   | _Settings → Houses_: place the house on the map, then save the configuration of the integration again.            |
-| "Gladys did not share the location of your house" | Reinstall the integration and accept the location access, or type stop numbers.                                   |
-| Nothing in the Discover tab                       | Read the message of the configuration page: it says what is missing.                                              |
-| "TransLink refused the API key"                   | Check the key on the developer portal, then paste it again.                                                       |
-| "Stop … is not in the TransLink stop list"        | Check the number on the sign. A brand new stop comes with the next version of the integration.                    |
-| Station "Removed from the Mobi network"           | The station left the Mobi network: it will come back by itself. To follow another one, see "Find a Mobi station". |
-| A stop stays at 999                               | No departure scheduled (at night), or a route filter matching no route of the stop.                               |
+| Message or symptom                                | What to do                                                                                                                                               |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "set the address of your house"                   | _Settings → Houses_: place the house on the map, then save the configuration of the integration again.                                                   |
+| "Gladys did not share the location of your house" | Reinstall the integration and accept the location access, or type stop numbers.                                                                          |
+| Nothing in the Discover tab                       | Read the message of the configuration page: it says what is missing.                                                                                     |
+| "TransLink refused the API key"                   | Check the key on the developer portal, then paste it again.                                                                                              |
+| "Stop … is not in the TransLink stop list"        | Check the number on the sign. A brand new stop comes with the next version of the integration.                                                           |
+| Station "Removed from the Mobi network"           | The station left the Mobi network: it will come back by itself. To follow another one, see "Find a Mobi station".                                        |
+| A stop stays at 999                               | No departure scheduled (at night), or a route filter matching no route of the stop.                                                                      |
+| "Stop no longer served"                           | The operator removed, moved or suspended this stop. Choose another one with "Find a stop"; the device works again by itself if the stop is served again. |
 
 ## Privacy, data and licences
 
