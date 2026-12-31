@@ -144,7 +144,13 @@ It resumes by itself when it comes back.
 **Actions:**
 
 - **Read the next departures**: e.g. a message every morning "Your 99 comes in
-  {{minutes}} minutes".
+  {{minutes}} minutes". When the stop is no longer served, or the timetable
+  service does not know it, the action still succeeds: the **Departure board**
+  (`summary`) reads "Stop no longer served" or "Timetable unavailable", and
+  the numbers (`minutes`, `following_minutes`, `count`) are **empty**. `count`
+  is 0 only when no departure is coming. When TransLink does not answer, the
+  action fails and gives no value. In both cases the condition "`count` = 0"
+  is false.
 - **Read a line status**: returns the status, the TransLink message and
   `normal` (true or false).
 

@@ -360,7 +360,7 @@ test('without a key the lines are not built, and Transitous can be turned off', 
 
 test('search_stops lists the codes with the directions of their routes', async () => {
   stubFetch({
-    '/v5/stoptimes': stopTimesPayload(Date.now(), [{ minutes: 3 }]),
+    '/v5/stoptimes': stopTimesPayload(Date.now(), [{ minutes: 3.5 }]),
   });
   const message = await ACTIONS.search_stops(createFakeGladys(), {
     fields: { query: 'waterfront bay 2' },

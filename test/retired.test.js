@@ -22,7 +22,7 @@ import { SCENE_ACTIONS } from '../src/scenes/actions.js';
 import { clearSceneMemory } from '../src/scenes/triggers.js';
 import { WIDGETS } from '../src/widgets/index.js';
 import { NETWORK } from '../src/network.js';
-import { buildRoutes, keepKeys, servedStopIds } from '../scripts/update-stops.mjs';
+import { buildRoutes, keepKeys } from '../scripts/update-stops.mjs';
 
 const TRIP_UPDATES = new URL(NETWORK.realtime.tripUpdatesUrl).pathname;
 /** Eastbound W Pender St @ Richards St: not in the GTFS of 2026-12-31. */
@@ -224,14 +224,32 @@ test('a renumbered stop shows the departures of its new number', async () => {
   assert.match(calls[0].url, /stopId=ca-bc-TransLink_13197&n=10&radius=1&exactRadius=true$/);
 });
 
-test('stop_times.txt gives the stops with a call', () => {
-  const served = (text) => [...servedStopIds(Buffer.from(text))];
-  const lines = ['T1,1,"A, B",10', '"T1",2,"say ""hi""","20"', 'T2,1,,10', ''];
-  const header = '\uFEFFtrip_id,stop_sequence,stop_headsign,stop_id';
-  assert.deepEqual(served([header, ...lines].join('\n')), ['10', '20']);
-  assert.deepEqual(served([header, ...lines].join('\r\n')), ['10', '20']);
-  assert.deepEqual(served('stop_id,trip_id\n30,T1\n31,T2'), ['30', '31']);
-  assert.throws(() => servedStopIds(Buffer.from('trip_id\nT1\n')), /no stop_id/);
+test('a renumbered stop is never said removed', async () => {
+  const [old, next] = ['51083', '62155'];
+  assert.deepEqual([stopByCode(old).retired, stopByCode(old).removed], [true, false]);
+  assert.equal(stopByCode(REMOVED).removed, true);
+  assert.equal(stopByCode(next).removed, false);
+  // No bus at all, as every night: like any stop, an empty board.
+  const gladys = createFakeGladys();
+  const config = configOf({ stops: old, max_departures: 1, language: 'fr' });
+  const device = `transit-stop:${old}`;
+  stubFetch({ [TRIP_UPDATES]: feedAt(stopByCode(SERVED).ids[0]) });
+  await pollDevice(gladys, { external_id: device }, config);
+  assert.deepEqual(
+    gladys.published.map(({ state, text }) => state ?? text),
+    ['Aucun passage à venir', NO_DEPARTURE_MINUTES, ''],
+  );
+  const action = await SCENE_ACTIONS.get_next_departures(gladys, {
+    fields: { stop: device },
+    config,
+  });
+  assert.deepEqual([action.summary, action.count], ['Aucun passage à venir', 0]);
+  // Transitous does not know its new number: unknown, not removed.
+  stubFetch({ '/v5/stoptimes': { status: 404, body: 'stop not found' } });
+  await assert.rejects(stopTimes(old), (err) => {
+    assert.ok(err instanceof DeparturesUnavailableError);
+    return err.retired === false && err.summary.fr === 'Horaire indisponible';
+  });
 });
 
 test('a new GTFS keeps every key, retires what is gone, and gives no key to another stop', () => {

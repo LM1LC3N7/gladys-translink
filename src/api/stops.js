@@ -14,6 +14,7 @@
 // -----------------------------------------------------------------------------
 
 import { readFileSync } from 'node:fs';
+import { NETWORK } from '../network.js';
 
 const DATA_DIR = new URL('../../gtfs/', import.meta.url);
 
@@ -22,9 +23,11 @@ const DATA_DIR = new URL('../../gtfs/', import.meta.url);
  * publishes no prediction for its subway): its departures are the timetable.
  * `retired`: the GTFS has the stop no more. It is kept for the devices already
  * created, and never proposed.
+ * `removed`: retired, and served under no other number either. A renumbered one
+ * (`NETWORK.gtfs.renumbered`) is read by its new number: only its old one is gone.
  * @typedef {{ code: string, name: string, lat: number, lon: number,
  *   ids: string[], query: string[], scheduleOnly: boolean,
- *   retired: boolean }} Stop
+ *   retired: boolean, removed: boolean }} Stop
  */
 
 /** @type {{ stops: Stop[], byCode: Map<string, Stop>, generated: string } | null} */
@@ -46,6 +49,7 @@ function loadStops() {
       query,
       scheduleOnly: scheduleOnly === 1,
       retired: retired.has(code),
+      removed: retired.has(code) && !Object.hasOwn(NETWORK.gtfs.renumbered, code),
     }));
     table = {
       stops,
