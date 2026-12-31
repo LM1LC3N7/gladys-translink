@@ -154,11 +154,6 @@ const NO_SOURCE_MESSAGE = {
   fr: `Aucune ${NETWORK.realtime?.keyLabel?.fr ?? 'clé d’API'}, et les passages sans clé sont désactivés : ajoutez une clé dans la configuration.`,
 };
 
-const UNKNOWN_STOP_MESSAGE = (code) => ({
-  en: `Stop ${code} is not in the ${NETWORK.operator} stop list: check the number on the sign, or update the integration.`,
-  fr: `L’arrêt ${code} n’est pas dans la liste des arrêts ${NETWORK.operator} : vérifiez le numéro sur le panneau, ou mettez l’intégration à jour.`,
-});
-
 /**
  * Where the departures of one stop come from: the configured source, except
  * that a stop the real-time feed leaves out (the TTC subway) reads the
@@ -302,11 +297,8 @@ export function createStopBlueprint(stop) {
      */
     read(config) {
       if (!stopByCode(stop.id)) {
-        return Promise.reject(
-          new RealtimeApiError(`Unknown stop ${stop.id}`, {
-            userMessage: UNKNOWN_STOP_MESSAGE(stop.id),
-          }),
-        );
+        // A wrong number, not a source down: it is no failed read (src/devices/outage.js).
+        return Promise.reject(new DeparturesUnavailableError(stop.id));
       }
       switch (stopSource(config, stop)) {
         case 'realtime':

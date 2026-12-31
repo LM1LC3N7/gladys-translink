@@ -21,6 +21,9 @@ the notes of the version's GitHub Release.
   5 minutes without a good read the thresholds crossed meanwhile are dropped.
 - An empty answer of the alerts feed read as every line back to normal, and started "Line status
   changed" twice for a line still disrupted. It is now a failed read.
+- A stop number missing from the stop list, a typing mistake for instance, left its device empty: only the
+  dashboard card said why. The device now shows 999 and "Unknown stop: check its number", and the scene
+  action "Read the next departures" returns that text and empty numbers instead of failing.
 
 ## [0.1.9] - 2026-12-31
 

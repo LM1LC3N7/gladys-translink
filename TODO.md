@@ -8,3 +8,5 @@
 Next patch: test the purge of a late bus past its first announced time (mutant time > nowSeconds, src/scenes/triggers.js); a bus seen again just after it left starts its remaining thresholds; retry once an event Gladys refuses; say in the docs that a restart forgets the thresholds already sent
 
 Next patch: update-stops (lastingStopIds, LASTING_DAYS) refuses every new stop in the last 14 days of the timetable: accept a stop served until its last days, print the refused ones
+
+Next patch, optional: count as failed a read the last good feed stands in for (`getTripUpdates`, `STALE_FEED_MAX_MS`), so that "0 min" goes about 5 minutes after an empty or cut answer rather than 8. Not done: the read has to be flagged through `getTripUpdates`, `onPoll` and `pollDevice`, and cut answers alternating with errors would make the board flicker between 999 and the real waits

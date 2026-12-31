@@ -153,10 +153,11 @@ l'appareil. Elle reprend toute seule quand elle revient.
 **Actions :**
 
 - **Lire les prochains passages** : par exemple, un message chaque matin « Ton
-  99 passe dans {{minutes}} minutes ». Quand l'arrêt n'est plus desservi, ou
-  que le service d'horaires ne le connaît pas, l'action réussit quand même :
-  le **Tableau des passages** (`summary`) vaut « Arrêt plus desservi » ou
-  « Horaire indisponible », et les nombres (`minutes`, `following_minutes`,
+  99 passe dans {{minutes}} minutes ». Quand l'arrêt est inconnu ou
+  n'est plus desservi, ou que le service d'horaires ne le connaît pas, l'action
+  réussit quand même : le **Tableau des passages** (`summary`) vaut « Arrêt
+  inconnu : vérifiez son numéro », « Arrêt plus desservi » ou « Horaire
+  indisponible », et les nombres (`minutes`, `following_minutes`,
   `count`) sont **vides**. `count` vaut 0 seulement quand aucun passage n'est
   annoncé. Quand TransLink ne répond pas, l'action échoue et ne donne aucune
   valeur. Dans les deux cas, la condition « `count` = 0 » est fausse.
@@ -186,6 +187,7 @@ seuils franchis entre-temps, et un bus déjà parti n'est jamais annoncé.
 | Rien dans l'onglet Découverte                          | Lisez le message de la page de configuration : il dit ce qui manque.                                                                                                       |
 | « TransLink a refusé la clé d'API »                    | Vérifiez la clé sur le portail développeurs, puis collez-la à nouveau.                                                                                                     |
 | « L'arrêt … n'est pas dans la liste des arrêts »       | Vérifiez le numéro sur le panneau. Un arrêt tout nouveau arrive avec la prochaine version de l'intégration.                                                                |
+| « Arrêt inconnu : vérifiez son numéro »                | Ce numéro n'est pas dans la liste des arrêts : vérifiez-le sur le panneau. Un arrêt tout nouveau arrive avec la prochaine version de l'intégration.                        |
 | Station « Retirée du réseau Mobi »                     | La station n'est plus dans le réseau Mobi : elle reviendra seule. Pour en suivre une autre, voir « Chercher une station Mobi ».                                            |
 | Un arrêt reste à 999                                   | Aucun passage prévu (la nuit), ou un filtre de ligne qui ne correspond à aucune ligne de l'arrêt.                                                                          |
 | « Arrêt plus desservi »                                | Le réseau a supprimé, déplacé ou suspendu cet arrêt. Choisissez-en un autre avec « Chercher un arrêt » ; l'appareil remarche tout seul si l'arrêt est de nouveau desservi. |

@@ -234,9 +234,11 @@ test('a device removed from the configuration is ignored', async () => {
 test('a stop code missing from the stop table says so', async () => {
   const unknown = normalizeConfig({ stops: '12' });
   const [blueprint] = buildBlueprints(createFakeGladys(), unknown);
-  await assert.rejects(blueprint.read(unknown), (err) =>
-    /n’est pas dans la liste des arrêts TransLink/.test(err.userMessage.fr),
-  );
+  await assert.rejects(blueprint.read(unknown), (err) => {
+    assert.match(err.userMessage.fr, /n’est pas dans la liste des arrêts TransLink/);
+    assert.equal(err.message, 'Stop 12 is not in the stop list');
+    return true;
+  });
 });
 
 test('the lines are not built when they are not watched', () => {

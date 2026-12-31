@@ -18,6 +18,7 @@ import { outageOf } from './devices/outage.js';
 import { DEVICE_TYPE as STOP_TYPE } from './devices/stop.js';
 import { DEVICE_TYPE as BIKE_TYPE } from './devices/bikeStation.js';
 import { DEVICE_TYPE as LINES_TYPE } from './devices/lineStatus.js';
+import { stopByCode } from './api/stops.js';
 import { getSuggestions } from './devices/suggestions.js';
 import { departuresSource, estimatedDailyRequests, hasApiKey, hasRealtime } from './config.js';
 import { NETWORK } from './network.js';
@@ -128,9 +129,11 @@ export function describeStatus(gladys, config) {
           };
 
   // The devices whose source has not answered for a while (src/devices/outage.js):
-  // "connected" only while another created device still reads.
+  // "connected" only while another created device still reads. A stop whose number is
+  // unknown reads nothing: it is neither down nor a sign that the source answers.
   const createdKeys = buildBlueprints(gladys, config)
     .filter((blueprint) => created.has(blueprint.deviceExternalId(gladys)))
+    .filter((blueprint) => blueprint.type !== STOP_TYPE || stopByCode(blueprint.stop.id))
     .map((blueprint) => blueprint.key);
   const outage = outageOf(createdKeys);
   const down = outage.keys.length;

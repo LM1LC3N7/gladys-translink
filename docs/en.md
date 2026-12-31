@@ -144,10 +144,11 @@ It resumes by itself when it comes back.
 **Actions:**
 
 - **Read the next departures**: e.g. a message every morning "Your 99 comes in
-  {{minutes}} minutes". When the stop is no longer served, or the timetable
-  service does not know it, the action still succeeds: the **Departure board**
-  (`summary`) reads "Stop no longer served" or "Timetable unavailable", and
-  the numbers (`minutes`, `following_minutes`, `count`) are **empty**. `count`
+  {{minutes}} minutes". When the stop is unknown or no longer served, or the
+  timetable service does not know it, the action still succeeds: the
+  **Departure board** (`summary`) reads "Unknown stop: check its number",
+  "Stop no longer served" or "Timetable unavailable", and the numbers
+  (`minutes`, `following_minutes`, `count`) are **empty**. `count`
   is 0 only when no departure is coming. When TransLink does not answer, the
   action fails and gives no value. In both cases the condition "`count` = 0"
   is false.
@@ -176,6 +177,7 @@ meanwhile, and a bus already gone is never announced.
 | Nothing in the Discover tab                       | Read the message of the configuration page: it says what is missing.                                                                                     |
 | "TransLink refused the API key"                   | Check the key on the developer portal, then paste it again.                                                                                              |
 | "Stop … is not in the TransLink stop list"        | Check the number on the sign. A brand new stop comes with the next version of the integration.                                                           |
+| "Unknown stop: check its number"                  | This number is not in the stop list: check the number on the sign. A brand new stop comes with the next version of the integration.                      |
 | Station "Removed from the Mobi network"           | The station left the Mobi network: it will come back by itself. To follow another one, see "Find a Mobi station".                                        |
 | A stop stays at 999                               | No departure scheduled (at night), or a route filter matching no route of the stop.                                                                      |
 | "Stop no longer served"                           | The operator removed, moved or suspended this stop. Choose another one with "Find a stop"; the device works again by itself if the stop is served again. |

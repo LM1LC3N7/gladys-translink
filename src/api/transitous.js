@@ -42,30 +42,52 @@ export class TransitousError extends Error {
   }
 }
 
+/** Why the departures of a stop are unknown: for the logs, in full, and in a few words. */
+const UNAVAILABLE = {
+  unlisted: (code) => ({
+    log: 'is not in the stop list',
+    userMessage: {
+      en: `Stop ${code} is not in the ${NETWORK.operator} stop list: check the number on the sign, or update the integration.`,
+      fr: `L’arrêt ${code} n’est pas dans la liste des arrêts ${NETWORK.operator} : vérifiez le numéro sur le panneau, ou mettez l’intégration à jour.`,
+    },
+    summary: { en: 'Unknown stop: check its number', fr: 'Arrêt inconnu : vérifiez son numéro' },
+  }),
+  retired: (code) => ({
+    log: 'is not served any more',
+    userMessage: {
+      en: `Stop ${code} is no longer served: it was removed, moved or suspended. Choose another one with “Find a stop”, in the configuration.`,
+      fr: `L’arrêt ${code} n’est plus desservi : il a été supprimé, déplacé ou suspendu. Choisissez-en un autre avec « Chercher un arrêt », dans la configuration.`,
+    },
+    summary: { en: 'Stop no longer served', fr: 'Arrêt plus desservi' },
+  }),
+  notInTransitous: (code) => ({
+    log: 'is unknown to Transitous',
+    userMessage: {
+      en: `The timetable service (Transitous) does not know stop ${code} right now: departures unknown.`,
+      fr: `Le service d’horaires (Transitous) ne connaît pas l’arrêt ${code} pour l’instant : passages inconnus.`,
+    },
+    summary: { en: 'Timetable unavailable', fr: 'Horaire indisponible' },
+  }),
+};
+
 /**
- * The departures of a stop are unknown, which is not "no departure": Transitous
- * does not know the stop, or the operator serves it no more (`removed`).
+ * The departures of a stop are unknown, which is neither "no departure" nor a
+ * source down: its number is not in the stop list, the operator serves it no more
+ * (`removed`), or Transitous does not know it.
  */
 export class DeparturesUnavailableError extends TransitousError {
   /** @param {string} code the stop code */
   constructor(code) {
-    const retired = stopByCode(code)?.removed === true;
-    super(`Stop ${code} ${retired ? 'is not served any more' : 'is unknown to Transitous'}`);
+    const stop = stopByCode(code);
+    const retired = stop?.removed === true;
+    const listed = retired ? 'retired' : 'notInTransitous';
+    const { log, userMessage, summary } = UNAVAILABLE[stop ? listed : 'unlisted'](code);
+    super(`Stop ${code} ${log}`);
     this.name = 'DeparturesUnavailableError';
     this.retired = retired;
-    this.userMessage = retired
-      ? {
-          en: `Stop ${code} is no longer served: it was removed, moved or suspended. Choose another one with “Find a stop”, in the configuration.`,
-          fr: `L’arrêt ${code} n’est plus desservi : il a été supprimé, déplacé ou suspendu. Choisissez-en un autre avec « Chercher un arrêt », dans la configuration.`,
-        }
-      : {
-          en: `The timetable service (Transitous) does not know stop ${code} right now: departures unknown.`,
-          fr: `Le service d’horaires (Transitous) ne connaît pas l’arrêt ${code} pour l’instant : passages inconnus.`,
-        };
+    this.userMessage = userMessage;
     /** The same in a few words, for the summary of the device. */
-    this.summary = retired
-      ? { en: 'Stop no longer served', fr: 'Arrêt plus desservi' }
-      : { en: 'Timetable unavailable', fr: 'Horaire indisponible' };
+    this.summary = summary;
   }
 }
 

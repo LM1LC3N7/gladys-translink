@@ -29,7 +29,9 @@ import { NO_DATA_SUMMARY, NO_DEPARTURE_MINUTES } from '../src/devices/stop.js';
 import { clearSceneMemory } from '../src/scenes/triggers.js';
 import { clearRealtimeCache } from '../src/api/realtime.js';
 import { clearTransitousCache } from '../src/api/transitous.js';
+import { SCENE_ACTIONS } from '../src/scenes/actions.js';
 import { describeStatus } from '../src/status.js';
+import { WIDGETS } from '../src/widgets/index.js';
 import { NETWORK } from '../src/network.js';
 
 const TRIPS = new URL(NETWORK.realtime.tripUpdatesUrl).pathname;
@@ -50,9 +52,9 @@ const MODES = {
 const keyed = (settings) => Boolean(settings.api_key);
 const config = MODES['with a key'];
 
-function createdGladys() {
+function createdGladys(codes = [STOP, OTHER]) {
   const gladys = createFakeGladys();
-  gladys.devices = [STOP, OTHER].map((code) => ({
+  gladys.devices = codes.map((code) => ({
     external_id: `transit-stop:${code}`,
     name: `Stop ${code}`,
     params: [
@@ -383,6 +385,120 @@ test('a removed stop is no outage, however long', async () => {
   assert.deepEqual(outageOf([REMOVED_ID]).keys, []);
 });
 
+/** A number mistyped: in no stop list. */
+const UNLISTED = '99999';
+const UNLISTED_ID = `transit-stop:${UNLISTED}`;
+const UNLISTED_SUMMARY = {
+  en: 'Unknown stop: check its number',
+  fr: 'Arrêt inconnu : vérifiez son numéro',
+};
+
+for (const [mode, settings] of Object.entries(MODES)) {
+  const bus = busFor(settings);
+  const watching = (stops) => normalizeConfig({ ...settings, stops, watch_lines: false });
+  const both = watching(`${UNLISTED}, ${STOP}`);
+  const pollBoth = async (gladys, answer) => {
+    assert.equal(await readStop(gladys, answer, both, UNLISTED_ID), 'ok');
+    return readStop(gladys, answer, both);
+  };
+
+  test(`${mode}: an unknown stop alone says so, and is no outage`, async () => {
+    const alone = watching(UNLISTED);
+    const gladys = createdGladys([UNLISTED]);
+    const before = describeStatus(gladys, alone);
+    assert.equal(before.connected, true);
+    for (let i = 0; i < 2 * OUTAGE_POLLS; i += 1) {
+      assert.equal(await readStop(gladys, DOWN, alone, UNLISTED_ID), 'ok');
+    }
+    assert.deepEqual(board(gladys, UNLISTED_ID), [NO_DEPARTURE_MINUTES, '', UNLISTED_SUMMARY.fr]);
+    assert.deepEqual(outageOf([UNLISTED_ID]).keys, []);
+    assert.deepEqual(describeStatus(gladys, alone), before);
+
+    const english = { ...alone, language: 'en' };
+    await readStop(gladys, DOWN, english, UNLISTED_ID);
+    assert.equal(board(gladys, UNLISTED_ID)[2], UNLISTED_SUMMARY.en);
+  });
+
+  test(`${mode}: an unknown stop does not hide the cause of an outage`, async () => {
+    const gladys = createdGladys([UNLISTED, STOP]);
+    for (let i = 0; i < OUTAGE_POLLS; i += 1) assert.equal(await pollBoth(gladys, bus(9)), 'ok');
+    const good = describeStatus(gladys, both);
+    assert.equal(good.connected, true);
+    assert.doesNotMatch(good.message.fr, /999/);
+
+    for (let i = 0; i < OUTAGE_POLLS; i += 1) await pollBoth(gladys, { status: 500, body: '' });
+    const down = describeStatus(gladys, both);
+    assert.match(down.message.fr, /ne peuvent pas être lues.* Tous les appareils affichent/);
+    assert.match(down.message.en, /cannot be read.* Every device shows/);
+    assert.equal(board(gladys, UNLISTED_ID)[2], UNLISTED_SUMMARY.fr);
+    assert.equal(board(gladys)[2], NO_DATA_SUMMARY.fr);
+
+    assert.equal(await pollBoth(gladys, bus(9)), 'ok');
+    assert.deepEqual(describeStatus(gladys, both), good);
+  });
+
+  test(`${mode}: an unknown stop added then deleted does not change what is said of the source`, async () => {
+    const gladys = createdGladys([STOP]);
+    const [stop] = gladys.devices;
+    const [unlisted] = createdGladys([UNLISTED]).devices;
+    for (const [answer, expected] of [
+      [bus(9), true],
+      [DOWN, false],
+    ]) {
+      const said = [];
+      for (const devices of [[stop], [stop, unlisted], [stop]]) {
+        gladys.devices = devices;
+        for (let i = 0; i < OUTAGE_POLLS; i += 1) {
+          for (const { external_id: id } of devices) {
+            await readStop(gladys, answer, watching(STOP), id);
+          }
+        }
+        said.push(describeStatus(gladys, watching(STOP)));
+      }
+      const [alone, added, deleted] = said;
+      assert.deepEqual(
+        said.map(({ connected }) => connected),
+        [expected, expected, expected],
+      );
+      assert.deepEqual(deleted, alone);
+      // Only the number of stops watched moves; an outage does not count them.
+      const uncounted = ({ message }) => message.fr.replace(/\d+ arrêts?/, 'n');
+      assert.equal(uncounted(added), uncounted(alone));
+    }
+  });
+}
+
+test('the card and the scene action explain an unknown stop', async () => {
+  const gladys = createdGladys([UNLISTED]);
+  const card = await WIDGETS.departures(gladys, { settings: { stop: UNLISTED_ID }, config });
+  assert.match(
+    card.components[0].text.fr,
+    /L’arrêt 99999 n’est pas dans la liste des arrêts TransLink/,
+  );
+  assert.match(card.components[0].text.en, /Stop 99999 is not in the TransLink stop list/);
+  const fields = { stop: UNLISTED_ID };
+  assert.deepEqual(await SCENE_ACTIONS.get_next_departures(gladys, { fields, config }), {
+    route: '',
+    minutes: null,
+    following_minutes: null,
+    summary: UNLISTED_SUMMARY.fr,
+    count: null,
+  });
+});
+
+test('a removed stop shows the outage of its source, then its own message again', async () => {
+  const gladys = createdGladys([REMOVED]);
+  const read = (answer) => readStop(gladys, answer, removedConfig, REMOVED_ID);
+  const status = () => describeStatus(gladys, removedConfig);
+  for (let i = 0; i < OUTAGE_POLLS; i += 1) assert.ok((await read(DOWN)) instanceof Error);
+  assert.equal(status().connected, false);
+  assert.match(status().message.fr, /ne peuvent pas être lues/);
+  assert.equal(board(gladys, REMOVED_ID)[2], NO_DATA_SUMMARY.fr);
+  assert.equal(await read(feedWith(9)), 'ok');
+  assert.equal(status().connected, true);
+  assert.equal(board(gladys, REMOVED_ID)[2], 'Arrêt plus desservi');
+});
+
 test('a bus gone while its stop was said no longer served is not announced', async () => {
   const gladys = createdGladys();
   // The second read: the feed without this stop.
@@ -428,6 +544,16 @@ test('a line that changes during an outage is announced once, at the first good 
       assert.deepEqual(lineEventsOf(gladys), expected);
     }
   }
+});
+
+test('beside an unknown stop, the lines alone say whether the source answers', async () => {
+  const gladys = createdGladys([UNLISTED]);
+  gladys.devices.push({ external_id: LINES_ID, name: 'Lines', params: [] });
+  const settings = { ...config, watched: { ...config.watched, stops: [] } };
+  await readLines(gladys, NORMAL);
+  assert.equal(describeStatus(gladys, settings).connected, true);
+  for (let i = 0; i < OUTAGE_POLLS; i += 1) await readLines(gladys, DOWN);
+  assert.equal(describeStatus(gladys, settings).connected, false);
 });
 
 test('an empty alerts answer is a failed read, not every line back to normal', async () => {
