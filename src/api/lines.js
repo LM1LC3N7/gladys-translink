@@ -17,7 +17,12 @@
 
 import { createLogger } from '@gladysassistant/integration-sdk';
 import { readFeed, readJson } from './realtime.js';
-import { ALERT_EFFECT, ALERT_SEVERITY, decodeAlerts } from './gtfsRealtime.js';
+import {
+  ALERT_EFFECT,
+  ALERT_SEVERITY,
+  decodeAlerts,
+  GtfsRealtimeDecodeError,
+} from './gtfsRealtime.js';
 import { NETWORK } from '../network.js';
 
 const logger = createLogger({ name: 'lines' });
@@ -141,6 +146,16 @@ export function parseAlerts(feed, { language, now = Date.now() }) {
 }
 
 /**
+ * Decode an alerts feed. An empty body is an answer cut short, which would decode as
+ * "no alert": every line back to normal.
+ * @param {Uint8Array} buffer
+ */
+function readAlerts(buffer) {
+  if (buffer.length === 0) throw new GtfsRealtimeDecodeError('empty feed');
+  return decodeAlerts(buffer);
+}
+
+/**
  * Read the current status of the lines.
  *
  * @param {ReturnType<import('../config.js').normalizeConfig>} config
@@ -152,7 +167,7 @@ export async function fetchLineStatus(config, { now = Date.now() } = {}) {
   const { lineAlerts } = NETWORK.realtime;
   const feed = lineAlerts
     ? lineAlerts.parse(await readJson(config, lineAlerts.url, 'Alerts'))
-    : decodeAlerts(await readFeed(config, NETWORK.realtime.alertsUrl, 'Alerts'));
+    : readAlerts(await readFeed(config, NETWORK.realtime.alertsUrl, 'Alerts'));
   // Calgary Transit writes the effect and the title of its alerts in HTML.
   const { tidyAlerts } = NETWORK.realtime;
   const status = parseAlerts(tidyAlerts ? tidyAlerts(feed) : feed, {

@@ -34,7 +34,9 @@ import { createLineStatusBlueprint, DEVICE_TYPE as LINES_TYPE } from './lineStat
 import { createBikeStationBlueprint, DEVICE_TYPE as BIKE_TYPE } from './bikeStation.js';
 import { dueForRead, forgetRead, readFailed } from './pollSchedule.js';
 import { recordReading } from './readings.js';
-import { forgetDeviceStates } from './stateCache.js';
+import { changedStates, forgetDeviceStates } from './stateCache.js';
+import { publishDeviceStates, PublishError } from './publish.js';
+import { recordReadFailure, recordReadSuccess } from './outage.js';
 import { getTripUpdates, RealtimeApiError, setPolledStops } from '../api/realtime.js';
 import { fetchLineStatus } from '../api/lines.js';
 import { searchStations } from '../api/bikes.js';
@@ -43,7 +45,7 @@ import { describeStop, formatRoutes, TransitousError } from '../api/transitous.j
 import { estimatedDailyRequests, hasApiKey, linesEnabled, parseStopEntry } from '../config.js';
 import { NETWORK } from '../network.js';
 import { getSuggestions } from './suggestions.js';
-import { publishSceneEvents } from '../scenes/triggers.js';
+import { forgetSceneReading, missSceneReading, publishSceneEvents } from '../scenes/triggers.js';
 
 const logger = createLogger({ name: 'devices' });
 
@@ -174,10 +176,18 @@ export async function pollDevice(gladys, device, config) {
     reading = await blueprint.onPoll(gladys, config);
   } catch (err) {
     readFailed(blueprint.key, intervalMs);
+    missSceneReading(blueprint.key);
+    // Gladys refused the states: the source did answer, nothing is down.
+    if (err instanceof PublishError) recordReadSuccess(blueprint.key);
+    else await showOutage(gladys, blueprint, config, err);
     throw err;
   }
+  recordReadSuccess(blueprint.key);
   // A stop whose departures are unknown (src/devices/stop.js): nothing to share.
-  if (reading === undefined) return;
+  if (reading === undefined) {
+    missSceneReading(blueprint.key);
+    return;
+  }
   recordReading(blueprint.key, reading);
   await publishSceneEvents(
     gladys,
@@ -186,6 +196,37 @@ export async function pollDevice(gladys, device, config) {
     reading,
     config.language,
   );
+}
+
+/**
+ * Count a failed read and, once the device is in outage (src/devices/outage.js),
+ * publish its "unknown" states: the last countdown must not stay on screen as if
+ * it were current. Every failed read of the outage says it again, for a Gladys
+ * that missed them; the state cache keeps the unchanged ones. A long outage drops
+ * the approaches a stop was following, so a bus is not announced minutes late. The
+ * status of the lines is kept: one that changed meanwhile is still news at the next
+ * good read. Never throws: the caller rethrows the read error.
+ *
+ * @param {object} gladys
+ * @param {object} blueprint one without `outageStates` (a bike station, whose
+ *   counts have no "unknown") keeps its last values
+ * @param {ReturnType<import('../config.js').normalizeConfig>} config
+ * @param {Error} err
+ */
+async function showOutage(gladys, blueprint, config, err) {
+  if (!blueprint.outageStates) return;
+  const { entered, inOutage, long } = recordReadFailure(blueprint.key, err);
+  if (!inOutage) return;
+  if (entered) {
+    logger.warn(`${blueprint.key}: no good read for a while, its values are shown as unknown`);
+  }
+  if (long && blueprint.type === STOP_TYPE) forgetSceneReading(blueprint.key);
+  try {
+    const updates = changedStates(blueprint.outageStates(gladys, config));
+    await publishDeviceStates(gladys, blueprint.deviceExternalId(gladys), updates);
+  } catch (publishErr) {
+    logger.warn(`${blueprint.key}: unknown states not published: ${publishErr.message}`);
+  }
 }
 
 /**

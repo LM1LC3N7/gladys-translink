@@ -7,4 +7,4 @@
 
 Next patch: test the purge of a late bus past its first announced time (mutant time > nowSeconds, src/scenes/triggers.js); a bus seen again just after it left starts its remaining thresholds; retry once an event Gladys refuses; say in the docs that a restart forgets the thresholds already sent
 
-Next patch: update-stops (lastingStopIds, LASTING_DAYS) refuses every new stop in the last 14 days of the timetable: accept a stop served until its last days, print the refused ones; no outage rule here yet (src/devices/outage.js of gladys-edmonton-transit): the last values stay on screen while the source is down
+Next patch: update-stops (lastingStopIds, LASTING_DAYS) refuses every new stop in the last 14 days of the timetable: accept a stop served until its last days, print the refused ones
